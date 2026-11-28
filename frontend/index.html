@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive machine learning optimization laboratory">
+  <title>OptiLab | ML Optimization Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">O</span><span>Opti<span class="accent">Lab</span></span></a>
+    <div class="topbar-right"><span class="live-dot"></span><span>ML OPTIMIZATION STUDIO</span><span id="apiStatus" class="api-status">Checking API…</span></div>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">OPTIMIZATION TECHNIQUES FOR MACHINE LEARNING</p>
+        <h1>Understand how models <span class="gradient-text">learn and converge.</span></h1>
+        <p class="hero-copy">Run real optimization algorithms, inspect training behaviour and compare results under the same experimental conditions.</p>
+      </div>
+      <div class="hero-chip"><span class="chip-icon">∇</span><div><strong>Optimization Lab</strong><small>Experiment · Visualize · Compare</small></div></div>
+    </section>
+
+    <section class="metric-grid" id="overviewMetrics">
+      <article class="metric-card"><span class="metric-label">EXPERIMENTS SAVED</span><strong id="metricExperiments">—</strong><small>Stored locally in the project database</small></article>
+      <article class="metric-card"><span class="metric-label">AVAILABLE OPTIMIZERS</span><strong>7</strong><small>From basic gradient descent to Adam</small></article>
+      <article class="metric-card"><span class="metric-label">MODEL FAMILIES</span><strong>3</strong><small>Regression, classification and neural network</small></article>
+      <article class="metric-card"><span class="metric-label">LATEST RESULT</span><strong id="metricLatest">—</strong><small id="metricLatestDetail">Run an experiment to begin</small></article>
+    </section>
+
+    <div class="main-grid">
+      <aside class="left-column">
+        <section class="panel">
+          <div class="panel-title"><div><p class="eyebrow">01 / DATA</p><h2>Choose your dataset</h2></div><span class="step-number">01</span></div>
+          <label for="datasetSelect">Dataset source</label>
+          <select id="datasetSelect"><option value="diabetes">Diabetes (regression)</option><option value="breast_cancer">Breast cancer (classification)</option><option value="iris">Iris (classification)</option></select>
+          <div class="upload-row"><label class="upload-button" for="csvFile">＋ Upload CSV</label><input id="csvFile" type="file" accept=".csv"><span id="uploadName">No file selected</span></div>
+          <div id="datasetInfo" class="dataset-info">Loading dataset information…</div>
+          <button id="previewButton" class="button secondary full-width">Preview dataset</button>
+          <div id="datasetPreview" class="preview-wrap"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><div><p class="eyebrow">02 / MODEL</p><h2>Model configuration</h2></div><span class="step-number">02</span></div>
+          <label for="modelSelect">Model type</label>
+          <select id="modelSelect">
+            <option value="linear_regression">Linear Regression</option>
+            <option value="logistic_regression">Logistic Regression</option>
+            <option value="neural_network">Neural Network (1 hidden layer)</option>
+          </select>
+          <div class="field-grid">
+            <div><label for="targetSelect">Target column</label><select id="targetSelect"></select></div>
+            <div><label for="featureSelect">Input features</label><select id="featureSelect" multiple size="4" aria-label="Select input features"></select><small class="field-hint">Use Ctrl/Cmd to select multiple columns.</small></div>
+          </div>
+          <div id="modelHint" class="hint-box">Linear Regression predicts a continuous numeric value.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><div><p class="eyebrow">03 / OPTIMIZER</p><h2>Training settings</h2></div><span class="step-number">03</span></div>
+          <label for="optimizerSelect">Optimization algorithm</label>
+          <select id="optimizerSelect">
+            <option value="batch_gd">Batch Gradient Descent</option>
+            <option value="sgd">Stochastic Gradient Descent</option>
+            <option value="mini_batch_gd">Mini-batch Gradient Descent</option>
+            <option value="momentum">Momentum</option>
+            <option value="adagrad">AdaGrad</option>
+            <option value="rmsprop">RMSProp</option>
+            <option value="adam" selected>Adam</option>
+          </select>
+          <div class="parameter-grid">
+            <div><label for="learningRate">Learning rate</label><input id="learningRate" type="number" min="0.000001" max="1" step="0.001" value="0.01"></div>
+            <div><label for="epochs">Epochs</label><input id="epochs" type="number" min="1" max="2000" value="100"></div>
+            <div><label for="batchSize">Batch size</label><input id="batchSize" type="number" min="1" max="1024" value="32"></div>
+            <div><label for="testSize">Test split</label><input id="testSize" type="number" min="0.1" max="0.5" step="0.05" value="0.2"></div>
+            <div><label for="hiddenUnits">Hidden units</label><input id="hiddenUnits" type="number" min="2" max="128" value="16"></div>
+            <div><label for="l2">L2 regularization</label><input id="l2" type="number" min="0" max="10" step="0.001" value="0"></div>
+          </div>
+          <button id="runButton" class="button primary full-width"><span>▶</span> Run optimization</button>
+          <p class="micro-copy">Training runs on the Python backend. Results are calculated from the selected dataset.</p>
+          <div id="runMessage" class="run-message" role="status"></div>
+        </section>
+      </aside>
+
+      <section class="right-column">
+        <section class="panel results-panel">
+          <div class="panel-title result-heading"><div><p class="eyebrow">LIVE EXPERIMENT OUTPUT</p><h2>Training overview</h2></div><span id="resultBadge" class="result-badge">WAITING FOR RUN</span></div>
+          <div class="result-metrics">
+            <div><small>FINAL TRAIN LOSS</small><strong id="finalLoss">—</strong></div>
+            <div><small>TEST SCORE</small><strong id="testScore">—</strong></div>
+            <div><small>TRAINING TIME</small><strong id="trainingTime">—</strong></div>
+            <div><small>OPTIMIZER</small><strong id="resultOptimizer">—</strong></div>
+          </div>
+          <div class="chart-heading"><div><h3>Loss convergence</h3><p>Training loss recorded at each epoch</p></div><span class="chart-tag">LOWER IS BETTER</span></div>
+          <div id="lossChart" class="chart-area"><div class="chart-placeholder">Run an experiment to see the loss curve.</div></div>
+          <div class="chart-heading"><div><h3>Model performance</h3><p>Training and test evaluation metrics</p></div></div>
+          <div id="performanceChart" class="chart-area small-chart"><div class="chart-placeholder">Performance metrics will appear here.</div></div>
+        </section>
+
+        <section class="panel compare-panel">
+          <div class="panel-title"><div><p class="eyebrow">EXPERIMENT ANALYSIS</p><h2>Compare optimizers</h2></div><span class="step-number">04</span></div>
+          <p class="section-copy">Run selected optimizers using the same dataset, model, split and hyperparameters. The comparison uses the same random seed for a fairer experiment.</p>
+          <div class="optimizer-checks" id="optimizerChecks">
+            <label><input type="checkbox" value="batch_gd"> Batch GD</label>
+            <label><input type="checkbox" value="sgd"> SGD</label>
+            <label><input type="checkbox" value="mini_batch_gd" checked> Mini-batch</label>
+            <label><input type="checkbox" value="momentum"> Momentum</label>
+            <label><input type="checkbox" value="adagrad"> AdaGrad</label>
+            <label><input type="checkbox" value="rmsprop"> RMSProp</label>
+            <label><input type="checkbox" value="adam" checked> Adam</label>
+          </div>
+          <button id="compareButton" class="button secondary">⇄ Compare selected optimizers</button>
+          <div id="comparisonChart" class="chart-area compare-chart"><div class="chart-placeholder">Select at least two optimizers and compare their convergence.</div></div>
+          <div id="comparisonTable" class="table-wrap"></div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-title"><div><p class="eyebrow">SAVED WORK</p><h2>Experiment history</h2></div><button id="refreshHistory" class="button small secondary">Refresh</button></div>
+          <div id="historyTable" class="table-wrap"><p class="empty-state">Loading saved experiments…</p></div>
+        </section>
+      </section>
+    </div>
+    <footer><span>OPTILAB · MACHINE LEARNING OPTIMIZATION</span><span>Built with Python, FastAPI, NumPy and Scikit-learn</span></footer>
+  </main>
+  <script src="js/app.js"></script>
+</body>
+</html>
